@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List App</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: auto;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-top: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    /* ===== Todo Page ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0;
+      text-align: left;
+      font-size: 1.5rem;
+    }
+
+    .user-info {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .add-task {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .add-task input {
+      flex: 1;
+    }
+
+    .add-task .btn {
+      width: auto;
+      padding: 12px 20px;
+    }
+
+    /* Category sections */
+    .category {
+      margin-bottom: 28px;
+    }
+
+    .category-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .category-title .count {
+      background: var(--primary);
+      color: white;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .category-title.completed-title .count {
+      background: var(--success);
+    }
+
+    .task-list {
+      list-style: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      transition: background 0.2s;
+    }
+
+    .task-item:hover {
+      background: #f1f5f9;
+    }
+
+    .task-item.completed {
+      opacity: 0.75;
+    }
+
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .empty-category {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 24px 18px;
+      }
+      .add-task {
+        flex-direction: column;
+      }
+      .add-task .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN PAGE ==================== -->
+  <div id="login-page" class="page active">
+    <div class="card">
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Sign in to manage your tasks</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Login</button>
+        <p id="login-error" class="error">Please fill in both fields</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TODO PAGE ==================== -->
+  <div id="todo-page" class="page">
+    <div class="card">
+      <div class="header">
+        <div>
+          <h1>My Tasks</h1>
+          <p class="user-info">Hello, <span id="display-username"></span></p>
+        </div>
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+
+      <div class="add-task">
+        <input type="text" id="task-input" placeholder="What needs to be done?" />
+        <button id="add-btn" class="btn btn-primary">Add</button>
+      </div>
+
+      <!-- To be done section -->
+      <div class="category" id="pending-section">
+        <div class="category-title">
+          To be done
+          <span class="count" id="pending-count">0</span>
+        </div>
+        <ul id="pending-list" class="task-list"></ul>
+        <div id="pending-empty" class="empty-category" style="display: none;">
+          No pending tasks
+        </div>
+      </div>
+
+      <!-- Completed section -->
+      <div class="category" id="completed-section">
+        <div class="category-title completed-title">
+          Completed
+          <span class="count" id="completed-count">0</span>
+        </div>
+        <ul id="completed-list" class="task-list"></ul>
+        <div id="completed-empty" class="empty-category" style="display: none;">
+          No completed tasks yet
+        </div>
+      </div>
+
+      <!-- Global empty state (when no tasks at all) -->
+      <div id="empty-state" class="empty-state" style="display: none;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <p>No tasks yet. Add one above!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DOM Elements ====================
+    const loginPage = document.getElementById('login-page');
+    const todoPage = document.getElementById('todo-page');
+    const loginForm = document.getElementById('login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginError = document.getElementById('login-error');
+    const displayUsername = document.getElementById('display-username');
+    const logoutBtn = document.getElementById('logout-btn');
+    const taskInput = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+
+    const pendingList = document.getElementById('pending-list');
+    const completedList = document.getElementById('completed-list');
+    const pendingCount = document.getElementById('pending-count');
+    const completedCount = document.getElementById('completed-count');
+    const pendingEmpty = document.getElementById('pending-empty');
+    const completedEmpty = document.getElementById('completed-empty');
+    const emptyState = document.getElementById('empty-state');
+    const pendingSection = document.getElementById('pending-section');
+    const completedSection = document.getElementById('completed-section');
+
+    // ==================== State ====================
+    let currentUser = null;
+    let tasks = [];
+
+    // ==================== Helpers ====================
+    function showPage(page) {
+      loginPage.classList.remove('active');
+      todoPage.classList.remove('active');
+      page.classList.add('active');
+    }
+
+    function saveTasks() {
+      if (currentUser) {
+        localStorage.setItem(`tasks_${currentUser}`, JSON.stringify(tasks));
+      }
+    }
+
+    function loadTasks() {
+      if (currentUser) {
+        const stored = localStorage.getItem(`tasks_${currentUser}`);
+        tasks = stored ? JSON.parse(stored) : [];
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function createTaskElement(task, index) {
+      const li = document.createElement('li');
+      li.className = `task-item ${task.completed ? 'completed' : ''}`;
+      li.innerHTML = `
+        <input type="checkbox" class="checkbox" ${task.completed ? 'checked' : ''} data-index="${index}" />
+        <span class="task-text">${escapeHtml(task.text)}</span>
+        <button class="btn btn-danger" data-index="${index}">Delete</button>
+      `;
+      return li;
+    }
+
+    function renderTasks() {
+      pendingList.innerHTML = '';
+      completedList.innerHTML = '';
+
+      const pending = [];
+      const completed = [];
+
+      tasks.forEach((task, index) => {
+        if (task.completed) {
+          completed.push({ task, index });
+        } else {
+          pending.push({ task, index });
+        }
+      });
+
+      // Update counts
+      pendingCount.textContent = pending.length;
+      completedCount.textContent = completed.length;
+
+      // Render pending
+      if (pending.length === 0) {
+        pendingEmpty.style.display = 'block';
+      } else {
+        pendingEmpty.style.display = 'none';
+        pending.forEach(({ task, index }) => {
+          pendingList.appendChild(createTaskElement(task, index));
+        });
+      }
+
+      // Render completed
+      if (completed.length === 0) {
+        completedEmpty.style.display = 'block';
+      } else {
+        completedEmpty.style.display = 'none';
+        completed.forEach(({ task, index }) => {
+          completedList.appendChild(createTaskElement(task, index));
+        });
+      }
+
+      // Show/hide global empty state
+      if (tasks.length === 0) {
+        emptyState.style.display = 'block';
+        pendingSection.style.display = 'none';
+        completedSection.style.display = 'none';
+      } else {
+        emptyState.style.display = 'none';
+        pendingSection.style.display = 'block';
+        completedSection.style.display = 'block';
+      }
+    }
+
+    // ==================== Login ====================
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!username || !password) {
+        loginError.style.display = 'block';
+        return;
+      }
+
+      loginError.style.display = 'none';
+
+      currentUser = username;
+      localStorage.setItem('loggedInUser', username);
+
+      displayUsername.textContent = username;
+      loadTasks();
+      renderTasks();
+      showPage(todoPage);
+
+      usernameInput.value = '';
+      passwordInput.value = '';
+    });
+
+    // ==================== Logout ====================
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('loggedInUser');
+      currentUser = null;
+      tasks = [];
+      showPage(loginPage);
+    });
+
+    // ==================== Add Task ====================
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      if (tasks.some(t => t.text.toLowerCase() === text.toLowerCase())) {
+        alert('This task already exists!');
+        return;
+      }
+
+      tasks.push({ text, completed: false });
+      saveTasks();
+      renderTasks();
+      taskInput.value = '';
+      taskInput.focus();
+    }
+
+    addBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // ==================== Toggle Complete & Delete ====================
+    function handleTaskAction(e) {
+      const index = e.target.dataset.index;
+      if (index === undefined) return;
+
+      if (e.target.classList.contains('checkbox')) {
+        tasks[index].completed = e.target.checked;
+        saveTasks();
+        renderTasks();
+      }
+
+      if (e.target.classList.contains('btn-danger')) {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    pendingList.addEventListener('click', handleTaskAction);
+    completedList.addEventListener('click', handleTaskAction);
+
+    // ==================== Init ====================
+    function init() {
+      const savedUser = localStorage.getItem('loggedInUser');
+      if (savedUser) {
+        currentUser = savedUser;
+        displayUsername.textContent = savedUser;
+        loadTasks();
+        renderTasks();
+        showPage(todoPage);
+      } else {
+        showPage(loginPage);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
